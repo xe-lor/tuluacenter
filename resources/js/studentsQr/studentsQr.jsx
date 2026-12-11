@@ -59,10 +59,93 @@ const StudentsQr = () => {
     try {
       setExportingId(student.student_id);
 
+      // Wait for custom fonts: if they load after the capture starts,
+      // the text is measured with the wrong font and gets clipped.
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      // Mark the card so the cloned copy (used only for the capture)
+      // can be targeted without touching the card on screen.
+      node.setAttribute("data-pdf-capture", "true");
+
+      // Real on-screen sizes (offset* ignores hover transforms).
+      // They are re-applied to the clone so the banner keeps its height and
+      // the avatar that overlaps it is not pushed above the top of the card.
+      const bannerNode = node.firstElementChild;
+      const cardHeight = node.offsetHeight;
+      const bannerHeight = bannerNode ? bannerNode.offsetHeight : 0;
+
       const canvas = await html2canvas(node, {
         scale: 3, // sharper QR + text
         useCORS: true, // needed for student images served from another origin
         backgroundColor: null,
+
+        // Page scroll position must not shift the capture
+        scrollX: 0,
+        scrollY: -window.scrollY,
+
+        // Everything below only changes the temporary clone, never the page.
+        onclone: (clonedDoc) => {
+          const style = clonedDoc.createElement("style");
+          style.textContent = `
+            /* No hover/transition effects while capturing
+               (the mouse is on the Export button, so the hover state is active) */
+            [data-pdf-capture="true"],
+            [data-pdf-capture="true"] * {
+              animation: none !important;
+              transition: none !important;
+            }
+
+            /* The card itself: no hover transform */
+            [data-pdf-capture="true"] {
+              transform: none !important;
+            }
+
+            /* Text: the cut-off at the top/bottom of each line comes from tight
+               line-heights and overflow:hidden / ellipsis on text elements */
+            [data-pdf-capture="true"] h1,
+            [data-pdf-capture="true"] h2,
+            [data-pdf-capture="true"] h3,
+            [data-pdf-capture="true"] h4,
+            [data-pdf-capture="true"] p,
+            [data-pdf-capture="true"] span,
+            [data-pdf-capture="true"] strong,
+            [data-pdf-capture="true"] small,
+            [data-pdf-capture="true"] label {
+              line-height: 1.5 !important;
+              overflow: visible !important;
+              text-overflow: clip !important;
+              -webkit-line-clamp: unset !important;
+              max-height: none !important;
+            }
+
+            /* Long names/levels wrap instead of being cut */
+            [data-pdf-capture="true"] h3,
+            [data-pdf-capture="true"] p {
+              white-space: normal !important;
+              overflow-wrap: anywhere !important;
+            }
+          `;
+          clonedDoc.head.appendChild(style);
+
+          const cloneCard = clonedDoc.querySelector('[data-pdf-capture="true"]');
+          if (cloneCard) {
+            // Never smaller than on screen, but free to grow if the text needs it
+            cloneCard.style.setProperty("box-sizing", "border-box", "important");
+            cloneCard.style.setProperty("height", "auto", "important");
+            cloneCard.style.setProperty("min-height", `${cardHeight}px`, "important");
+
+            // Keep the banner exactly as tall as it is on screen
+            const cloneBanner = cloneCard.firstElementChild;
+            if (cloneBanner && bannerHeight) {
+              cloneBanner.style.setProperty("box-sizing", "border-box", "important");
+              cloneBanner.style.setProperty("height", `${bannerHeight}px`, "important");
+              cloneBanner.style.setProperty("min-height", `${bannerHeight}px`, "important");
+              cloneBanner.style.setProperty("flex", "none", "important");
+            }
+          }
+        },
       });
 
       const imgData = canvas.toDataURL("image/png");
@@ -86,6 +169,7 @@ const StudentsQr = () => {
     } catch (err) {
       console.error("PDF export failed:", err);
     } finally {
+      node.removeAttribute("data-pdf-capture");
       setExportingId(null);
     }
   };
@@ -113,11 +197,6 @@ const StudentsQr = () => {
             <p className={styles.studentsQr_studentsQr_headerSubtitle}>
               Student identification cards with secure QR access.
             </p>
-          </div>
-
-          <div className={styles.studentsQr_studentsQr_headerDecoration}>
-            <span>QR</span>
-            <div />
           </div>
         </div>
 
@@ -216,10 +295,6 @@ const StudentsQr = () => {
                           : styles.studentsQr_studentsQr_standardBanner
                       }
                     >
-                      <span>{s.payment_reduction ? "Reduced Payment" : "Student"}</span>
-                      <span className={styles.studentsQr_studentsQr_bannerMark}>
-                        {String(s.student_id)}
-                      </span>
                     </div>
 
                     <div className={styles.studentsQr_studentsQr_cardContent}>

@@ -49,4 +49,15 @@ class Secretary extends Model
             fn ($m) => !$this->isMonthLocked($m)
         ));
     }
+
+    // Months this secretary can NOT touch, in school-year order.
+    // Example: blocked_months = 12  ->  [9, 10, 11, 12]
+    // Used by RestrictedController::mine() and PaymentController.
+    public function lockedMonths(): array
+    {
+        return array_values(array_filter(
+            self::SCHOOL_MONTHS,
+            fn ($m) => $this->isMonthLocked($m)
+        ));
+    }
 }
