@@ -12,6 +12,9 @@ const WHITE_IN_MS = 450; // how long the white takes to fade in
 const WHITE_OUT_MS = 800; // how long the white takes to fade away on the new page
 const PAGE_SETTLE_MS = 350; // time given to the new page to render behind the white
 
+// How long the inputs stay red after wrong credentials
+const ERROR_MS = 5000;
+
 // The curtain lives directly on <body>, so it survives the route change
 // (the Login component unmounts when we navigate).
 const createWhiteCurtain = () => {
@@ -29,9 +32,11 @@ const Login = () => {
     const [password, setPassword] = useState("");
     const [message, setMessage] = useState("");
     const [zooming, setZooming] = useState(false);
+    const [hasError, setHasError] = useState(false);
 
     const navigate = useNavigate();
     const timerRef = useRef(null);
+    const errorTimerRef = useRef(null);
 
     // Where each role lands after login
     const getRoute = (role) => {
@@ -53,12 +58,28 @@ const Login = () => {
     }, [zooming]);
 
     useEffect(() => {
-        return () => clearTimeout(timerRef.current);
+        return () => {
+            clearTimeout(timerRef.current);
+            clearTimeout(errorTimerRef.current);
+        };
     }, []);
+
+    // Shake + red border, then back to normal after ERROR_MS
+    const showCredentialError = () => {
+        setMessage("Invalid Credentials!");
+        setHasError(true);
+
+        clearTimeout(errorTimerRef.current);
+        errorTimerRef.current = setTimeout(() => setHasError(false), ERROR_MS);
+    };
 
     const handleLogin = (e) => {
         e.preventDefault();
         if (zooming) return;
+
+        // Reset the error so the shake can play again
+        clearTimeout(errorTimerRef.current);
+        setHasError(false);
 
         API.post("/auth/login", { name, password }, { withCredentials: true })
             .then((res) => {
@@ -113,17 +134,19 @@ const Login = () => {
                         }, PAGE_SETTLE_MS);
                     }, ZOOM_MS + 100);
                 } else {
-                    setMessage("Invalid Credentials!");
+                    showCredentialError();
                 }
             })
             .catch((err) => {
                 if (err.response && err.response.status === 401) {
-                    setMessage("Invalid Credentials!");
+                    showCredentialError();
                 } else {
                     setMessage("Something went wrong. Please try again!");
                 }
             });
     };
+
+    const inputClass = `${styles.form} ${hasError ? styles.inputError : ""}`;
 
     return (
         <>
@@ -137,20 +160,26 @@ const Login = () => {
                         <div className={styles.brand}>TULUA</div>
                         <h1 className={styles.title}> Welcome back. </h1>
                         <p className={styles.subtitle}> Sign in to continue </p>
-                        <input
-                            className={styles.form}
-                            type="text"
-                            onChange={(e) => setUsername(e.target.value)}
-                            placeholder="Username"
-                            required
-                        />
-                        <input
-                            className={styles.form}
-                            type="password"
-                            onChange={(e) => setPassword(e.target.value)}
-                            placeholder="Password"
-                            required
-                        />
+
+                        {/* The wrapper vibrates when credentials are wrong */}
+                        <div className={hasError ? styles.shake : ""}>
+                            <input
+                                className={inputClass}
+                                type="text"
+                                onChange={(e) => setUsername(e.target.value)}
+                                placeholder="Username"
+                                aria-invalid={hasError}
+                                required
+                            />
+                            <input
+                                className={inputClass}
+                                type="password"
+                                onChange={(e) => setPassword(e.target.value)}
+                                placeholder="Password"
+                                aria-invalid={hasError}
+                                required
+                            />
+                        </div>
 
                         <Link
                             className="passlink"
@@ -174,10 +203,15 @@ const Login = () => {
                 </form>
 
                 <div className={styles.imageDiv}>
-                    <img
+                    <video
                         className={styles.image}
-                        src="/images/neonLogin.gif"
-                        alt="LoginLogo"
+                        src="/images/neonLogin.mp4"
+                        poster="/images/neonLogin-poster.jpg"
+                        aria-label="Tulua"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
                     />
                 </div>
             </div>

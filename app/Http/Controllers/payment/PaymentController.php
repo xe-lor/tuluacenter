@@ -5,6 +5,7 @@ namespace App\Http\Controllers\payment;
 use App\Http\Controllers\Controller;
 use App\Models\Classe;
 use App\Models\Payment;
+use App\Models\Secretary;
 use App\Models\Student;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -73,6 +74,68 @@ private function classLabel($classId): string
 }
 
 //-----------------------------------------------------------------------------------------------
+// LOCKED MONTHS HELPERS
+//-----------------------------------------------------------------------------------------------
+
+/** Cached for the duration of the request (one DB lookup at most). */
+private ?array $lockedMonthsCache = null;
+
+/**
+ * Months (1-12) that the connected secretary is NOT allowed to touch.
+ * - Admins / teachers have no row in `secretaries`  -> nothing is locked.
+ * - A secretary who is not restricted                -> nothing is locked.
+ */
+private function currentLockedMonths(): array
+{
+    if ($this->lockedMonthsCache !== null) {
+        return $this->lockedMonthsCache;
+    }
+
+    $secretary = Secretary::where('user_id', Session::get('user_id'))->first();
+
+    if (!$secretary || !$secretary->restricted) {
+        return $this->lockedMonthsCache = [];
+    }
+
+    return $this->lockedMonthsCache = collect($secretary->lockedMonths())
+        ->map(fn ($m) => (int) $m)
+        ->values()
+        ->all();
+}
+
+/** Which of the given months are locked for the connected secretary. */
+private function lockedMonthsAmong(array $months): array
+{
+    return array_values(array_intersect(
+        array_map('intval', $months),
+        $this->currentLockedMonths()
+    ));
+}
+
+/**
+ * Returns a 403 response if at least one of the given months is locked,
+ * otherwise null. Usage:
+ *
+ *   if ($response = $this->lockedMonthsResponse($months)) {
+ *       return $response;
+ *   }
+ */
+private function lockedMonthsResponse(array $months)
+{
+    $blocked = $this->lockedMonthsAmong($months);
+
+    if (empty($blocked)) {
+        return null;
+    }
+
+    return response()->json([
+        'message'       => 'This action touches months that are locked for your account.',
+        'locked_months' => $blocked,
+        'type'          => 'btn btn-danger',
+    ], 403);
+}
+
+//-----------------------------------------------------------------------------------------------
 
 public function getClasses()
 {
@@ -125,6 +188,14 @@ public function delete($Id){
             'message' => 'Student not found',
             'type' => 'btn btn-danger',
         ], 404);
+    }
+
+    // A restricted secretary cannot delete a student who has payments
+    // in one of her locked months (deleting would erase them).
+    $studentMonths = Payment::where('student_id', $Id)->pluck('month')->unique()->all();
+
+    if ($response = $this->lockedMonthsResponse($studentMonths)) {
+        return $response;
     }
 
     // Build the label BEFORE deleting, afterwards the row no longer exists
@@ -211,33 +282,6 @@ public function store(Request $request)
         'force_create' => 'nullable|boolean',
     ]);
 
-
-    if (!$request->boolean('force_create')) {
-
-        $duplicate = $this->findPossibleDuplicate($request);
-
-        if ($duplicate) {
-
-            return response()->json([
-                'duplicate' => true,
-
-                'message' =>
-                    'A possible duplicate student was found.',
-
-                'existing_student' => $duplicate,
-
-            ], 409);
-        }
-    }
-
-    $student = Student::create([
-        'name' => $request->name,
-        'lastname' => $request->lastName,
-        'parentname' => $request->parentName,
-        'studentphone' => $request->studentPhone,
-        'parentphone' => $request->parentPhone,
-    ]);
-
     $date = Carbon::parse($request->date);
 
     $day = $date->day;
@@ -265,6 +309,7 @@ public function store(Request $request)
 
     // If the date is July or August, there is no payment month
     // in the current school year.
+    // (Checked BEFORE creating anything, so no orphan student is left behind.)
     if ($startIndex === false) {
         return response()->json([
             'message' => 'Registration date must be between September and June.',
@@ -277,6 +322,41 @@ public function store(Request $request)
         $schoolyearmonths,
         $startIndex
     );
+
+    /*
+     * LOCKED MONTHS
+     * A restricted secretary cannot register a student in a locked month.
+     * Every month we are about to create is checked.
+     */
+    if ($response = $this->lockedMonthsResponse($monthsToCreate)) {
+        return $response;
+    }
+
+    if (!$request->boolean('force_create')) {
+
+        $duplicate = $this->findPossibleDuplicate($request);
+
+        if ($duplicate) {
+
+            return response()->json([
+                'duplicate' => true,
+
+                'message' =>
+                    'A possible duplicate student was found.',
+
+                'existing_student' => $duplicate,
+
+            ], 409);
+        }
+    }
+
+    $student = Student::create([
+        'name' => $request->name,
+        'lastname' => $request->lastName,
+        'parentname' => $request->parentName,
+        'studentphone' => $request->studentPhone,
+        'parentphone' => $request->parentPhone,
+    ]);
 
     $reductions = $request->reduction ?? [];
 
@@ -471,6 +551,16 @@ public function getStudent($id)
 
     $schoolMonths = [9,10,11,12,1,2,3,4,5,6];
 
+    /*
+     * LOCKED MONTHS
+     * Toggling only changes the clicked month. Reactivating a canceled class
+     * also changes the FOLLOWING months, but those come later in the school
+     * year, so they cannot be locked if the clicked month is not.
+     */
+    if ($response = $this->lockedMonthsResponse([$month])) {
+        return $response;
+    }
+
     $current = Payment::where('id', $paymentId)
         ->where('class_id', $classId)
         ->where('student_id', $studentId)
@@ -584,6 +674,11 @@ public function setPaymentToCanceled(Request $request){
 
     $monthsToCancel = array_slice($schoolMonths, $cancelIndex);
 
+    // LOCKED MONTHS: every month that will be canceled is checked
+    if ($response = $this->lockedMonthsResponse($monthsToCancel)) {
+        return $response;
+    }
+
     $affected = Payment::where('student_id', $studentId)
         ->where('class_id', $classId)
         ->whereIn('month', $monthsToCancel)
@@ -637,7 +732,19 @@ public function setPaymentToCanceledAll(Request $request){
     $schoolMonths = [9,10,11,12,1,2,3,4,5,6];
     
     $cancelIndex = array_search($month, $schoolMonths, true);
+
+    // Without this guard an invalid month made array_slice() start at index 0
+    // and canceled the whole school year.
+    if ($cancelIndex === false) {
+        return response()->json(['status' => 'invalid_month'], 422);
+    }
+
     $monthsToCancel = array_slice($schoolMonths, $cancelIndex);
+
+    // LOCKED MONTHS: every month that will be canceled is checked
+    if ($response = $this->lockedMonthsResponse($monthsToCancel)) {
+        return $response;
+    }
 
     $affected = Payment::where('student_id', $studentId)
         ->whereIn('month', $monthsToCancel)
@@ -700,6 +807,23 @@ public function setPaymentAll(Request $request)
     $month     = (int) $request->month;
     $schoolMonths = [9,10,11,12,1,2,3,4,5,6];
 
+    $clickedIndex = array_search($month, $schoolMonths, true);
+
+    // Without this guard an invalid month made `$index > false` true for almost
+    // every month and reactivated canceled payments in months nobody clicked.
+    if ($clickedIndex === false) {
+        return response()->json(['status' => 'invalid_month'], 422);
+    }
+
+    /*
+     * LOCKED MONTHS
+     * Same reasoning as setPayment(): the following months can only be
+     * touched when reactivating, and they come later than the clicked one.
+     */
+    if ($response = $this->lockedMonthsResponse([$month])) {
+        return $response;
+    }
+
     $payments = Payment::where('student_id', $studentId)
         ->where('month', $month)
         ->get();
@@ -718,8 +842,6 @@ public function setPaymentAll(Request $request)
 
         }
     }
-
-    $clickedIndex = array_search($month, $schoolMonths, true);
 
 
 
@@ -853,15 +975,12 @@ public function getClassesForUpdate($studentId)
 
 public function update(Request $request, $studentId)
 {
-    if (Session::get('user_role') === 'secretary') {
-        $restricted = (bool) DB::table('secretaries')
-            ->where('user_id', Session::get('user_id'))
-            ->value('restricted');
-
-        if ($restricted) {
-            abort(403, 'Editing is disabled for your account.');
-        }
-    }
+    /*
+     * The old "restricted = editing disabled" block was removed:
+     * restrictions are now month based. Every month that this request
+     * would touch is checked below, inside the transaction, so a locked
+     * month rolls the whole save back.
+     */
 
     $validated = $request->validate([
         'name' => 'required|string|max:255',
@@ -947,6 +1066,11 @@ if ($applyNext) {
     $monthsToUpdate = [(int) $paymentRow->month];
 }
 
+// LOCKED MONTHS: reject (and roll back) if any month to update is locked
+if (!empty($this->lockedMonthsAmong($monthsToUpdate))) {
+    throw new \DomainException('This action touches months that are locked for your account.');
+}
+
 DB::table('payments')
     ->where('student_id', $studentId)
     ->where('class_id', $paymentRow->class_id)
@@ -964,6 +1088,12 @@ DB::table('payments')
             }
 
             if (!empty($validated['new_classes'])) {
+
+                // LOCKED MONTHS: a new class inserts one payment row for EVERY
+                // school month, so it is refused while any month is locked.
+                if (!empty($this->lockedMonthsAmong($schoolMonths))) {
+                    throw new \DomainException('This action touches months that are locked for your account.');
+                }
 
                 foreach ($validated['new_classes'] as $classId) {
 
@@ -1017,6 +1147,13 @@ DB::table('payments')
             'message' => 'Student updated successfully',
             'type' => 'success'
         ]);
+
+    } catch (\DomainException $e) {
+        // Locked month: nothing was saved (the transaction rolled back)
+        return response()->json([
+            'message' => $e->getMessage(),
+            'type' => 'error'
+        ], 403);
 
     } catch (\Throwable $e) {
         Log::error($e->getMessage());

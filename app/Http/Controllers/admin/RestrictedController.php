@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\admin;
 
+
 use App\Http\Controllers\Controller;
 use App\Models\Secretary;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\Rule;
 
 class RestrictedController extends Controller
@@ -29,21 +31,25 @@ class RestrictedController extends Controller
 
         $secretary->update($data);
 
-        return response()->json($secretary->only('id', 'name', 'restricted', 'blocked_months'));
+        return response()->json(
+            $secretary->only('id', 'name', 'restricted', 'blocked_months')
+        );
     }
 
-    // Payment pages: which months are locked for the logged-in user.
-    // Admins (or any user without a secretary row) get an empty list.
-    public function mine(Request $request)
+    // Payment pages: return locked months for the logged-in secretary.
+    // Uses the existing custom login session. Does NOT change login.
+    public function mine()
     {
-        $user = $request->user();
+        $userId = Session::get('user_id');
 
-        $secretary = $user
-            ? Secretary::where('user_id', $user->id)->first()
+        $secretary = $userId
+            ? Secretary::where('user_id', $userId)->first()
             : null;
 
         return response()->json([
-            'locked_months' => $secretary ? $secretary->lockedMonths() : [],
+            'locked_months' => $secretary
+                ? $secretary->lockedMonths()
+                : [],
         ]);
     }
 }

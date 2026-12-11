@@ -6691,6 +6691,31 @@ scrollbar-gutter: stable;
     transform: translateY(-1px);
 }
 
+/* Locked school months */
+.payment_index_monthButton:disabled {
+    position: relative !important;
+    isolation: isolate;
+    overflow: hidden;
+    opacity: 1 !important;
+    cursor: not-allowed !important;
+    transform: none !important;
+    filter: none !important;
+}
+
+.payment_index_monthButton:disabled::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: rgba(120, 120, 120, 0.58);
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.payment_index_monthButton:disabled:hover {
+    transform: none !important;
+}
+
 /* =========================================================
    ANIMATIONS
    ========================================================= */
@@ -11391,15 +11416,39 @@ select.teacher_StudentsPage_tableInput {
   flex-direction: column;
   gap: 10px;
 }
+
+
 .studentsQr_studentsQr_exportButton {
   padding: 10px 14px;
   border: none;
   border-radius: 8px;
-  background: #ffc107;
-  color: #1a1a1a;
+  background-color: #7B2FF2;
+  color: white;
   font-weight: 600;
   cursor: pointer;
+  box-shadow: 0 2px 6px rgba(123, 47, 242, 0.3);
+  transition:
+    background-color 0.3s ease,
+    transform 0.2s ease,
+    box-shadow 0.3s ease;
 }
+
+.studentsQr_studentsQr_exportButton:hover {
+  background-color: #6226C2;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(123, 47, 242, 0.45);
+}
+
+.studentsQr_studentsQr_exportButton:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 2px 6px rgba(123, 47, 242, 0.3);
+}
+
+.studentsQr_studentsQr_exportButton:focus-visible {
+  outline: 2px solid #7B2FF2;
+  outline-offset: 3px;
+}
+
 .studentsQr_studentsQr_exportButton:disabled {
   opacity: 0.6;
   cursor: wait;
@@ -12427,4 +12476,454 @@ select.teacher_StudentsPage_tableInput {
 
 @media (prefers-reduced-motion: reduce) {
     .skeleton { animation: none; }
+}
+
+.payment_create_lockedModal {
+    cursor: pointer;
+}
+
+.payment_create_lockedHint {
+    display: block;
+    margin-top: 14px;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.4);
+}
+
+/* 7s countdown bar at the bottom */
+.payment_create_lockedTimer {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 100%;
+    background: linear-gradient(90deg, #7c3aed, #22d3ee);
+    transform-origin: left;
+    animation-name: lockedCountdown;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+}
+
+/* red variant for server errors */
+.payment_create_alertError {
+    border-color: rgba(229, 72, 77, 0.45);
+    box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.45),
+        0 0 40px rgba(229, 72, 77, 0.25);
+}
+
+.payment_create_alertError::before {
+    background: linear-gradient(90deg, #e5484d, #ec4899, #f59e0b);
+}
+
+.payment_create_alertError .payment_create_lockedIcon {
+    background: linear-gradient(135deg, #dc2626, #7f1d1d);
+    box-shadow: 0 0 22px rgba(229, 72, 77, 0.55);
+}
+
+.payment_create_alertError .payment_create_lockedEyebrow,
+.payment_create_alertError .payment_create_lockedTitle span {
+    color: #fb7185;
+}
+
+.payment_create_alertError .payment_create_lockedTimer {
+    background: linear-gradient(90deg, #e5484d, #f59e0b);
+}
+
+@keyframes lockedCountdown {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ============================================================
+   PAYMENTS DUE section  (append to the end of shared.module.css)
+   ============================================================ */
+
+.payment_index_dueSection {
+  margin-bottom: 32px;
+  padding: 20px 22px;
+  border: 1px solid rgba(220, 53, 69, 0.28);
+  border-radius: 16px;
+  background: rgba(220, 53, 69, 0.04);
+  box-shadow: 0 6px 20px rgba(220, 53, 69, 0.08);
+}
+
+/* ---------- header ---------- */
+
+.payment_index_dueHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.payment_index_dueTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.payment_index_dueHeaderRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.payment_index_dueCount {
+  min-width: 34px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #dc3545;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+
+.payment_index_dueCountHard {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #7a0b16;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.payment_index_dueToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid rgba(220, 53, 69, 0.45);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.payment_index_dueToggle:hover {
+  background: rgba(220, 53, 69, 0.12);
+  border-color: #dc3545;
+}
+
+.payment_index_dueToggle:focus-visible {
+  outline: 2px solid #dc3545;
+  outline-offset: 2px;
+}
+
+.payment_index_dueChevron {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+
+.payment_index_dueChevronOpen {
+  transform: rotate(180deg);
+}
+
+/* ---------- body ---------- */
+
+.payment_index_dueBody {
+  margin-top: 18px;
+  animation: payment_index_dueFadeIn 0.25s ease;
+}
+
+@keyframes payment_index_dueFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- filters ---------- */
+
+.payment_index_dueFilters {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)) auto;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.payment_index_dueClear {
+  padding: 9px 16px;
+  border: 1px solid rgba(220, 53, 69, 0.45);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.payment_index_dueClear:hover {
+  background: rgba(220, 53, 69, 0.12);
+}
+
+/* ---------- legend ---------- */
+
+.payment_index_dueLegend {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
+
+.payment_index_dueLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.payment_index_dueLegend span:last-child {
+  margin-left: auto;
+}
+
+.payment_index_dueDot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(220, 53, 69, 0.55);
+}
+
+.payment_index_dueDotHard {
+  background: #b4121f;
+}
+
+/* ---------- empty state ---------- */
+
+.payment_index_dueEmpty {
+  margin: 0;
+  padding: 22px;
+  border: 1px dashed rgba(220, 53, 69, 0.35);
+  border-radius: 12px;
+  text-align: center;
+  opacity: 0.75;
+}
+
+/* ---------- list ---------- */
+
+.payment_index_dueList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 380px;
+  margin: 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* Soft red: less than OVERDUE_HARD_AFTER unpaid months */
+.payment_index_dueRow {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.1fr) minmax(0, 2fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-left: 4px solid rgba(220, 53, 69, 0.6);
+  border-radius: 12px;
+  background: rgba(220, 53, 69, 0.1);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.payment_index_dueRow:hover {
+  background: rgba(220, 53, 69, 0.18);
+  transform: translateX(3px);
+  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.18);
+}
+
+.payment_index_dueRow:focus-visible {
+  outline: 2px solid #dc3545;
+  outline-offset: 2px;
+}
+
+/* Hard red: OVERDUE_HARD_AFTER or more unpaid months */
+.payment_index_dueRowHard {
+  border-left-color: #5c0710;
+  background: #b4121f;
+  color: #fff;
+}
+
+.payment_index_dueRowHard:hover {
+  background: #9c0f1b;
+  box-shadow: 0 4px 14px rgba(122, 11, 22, 0.45);
+}
+
+.payment_index_dueIdentity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.payment_index_dueAvatar {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(220, 53, 69, 0.22);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.payment_index_dueRowHard .payment_index_dueAvatar {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.payment_index_dueName {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.payment_index_dueSub {
+  display: block;
+  opacity: 0.7;
+}
+
+.payment_index_dueChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.payment_index_dueChip {
+  padding: 4px 11px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.payment_index_dueChip:hover {
+  background: #dc3545;
+  border-color: #dc3545;
+  color: #fff;
+}
+
+.payment_index_dueRowHard .payment_index_dueChip:hover {
+  background: #fff;
+  border-color: #fff;
+  color: #b4121f;
+}
+
+.payment_index_dueBadge {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(220, 53, 69, 0.18);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.payment_index_dueRowHard .payment_index_dueBadge {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.payment_index_dueArrow {
+  font-size: 1.1rem;
+  opacity: 0.6;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.payment_index_dueRow:hover .payment_index_dueArrow {
+  transform: translateX(4px);
+  opacity: 1;
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 960px) {
+  .payment_index_dueFilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .payment_index_dueRow {
+    grid-template-columns: 1fr auto;
+  }
+
+  .payment_index_dueChips {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+
+  .payment_index_dueArrow {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .payment_index_dueSection {
+    padding: 16px;
+  }
+
+  .payment_index_dueFilters {
+    grid-template-columns: 1fr;
+  }
+
+  .payment_index_dueLegend span:last-child {
+    margin-left: 0;
+  }
 }

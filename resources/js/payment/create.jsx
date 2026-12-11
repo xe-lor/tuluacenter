@@ -3,6 +3,12 @@ import { useNavigate } from "react-router-dom";
 import API from "../api.js";
 
 import styles from '../shared.module.css';
+import AlertWindow from "../AlertWindow.jsx";
+
+const MONTH_NAMES = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+];
 
 const CreateStudent = () => {
     const [name, setName] = useState("");
@@ -21,12 +27,20 @@ const CreateStudent = () => {
     const [niveauMatieres, setNiveauMatieres] = useState([]);
     const [matieresNiveau, setMatieresNiveau] = useState([]);
 
-    const [message, setMessage] = useState("");
-    const [type, setType] = useState("");
     const [loading, setLoading] = useState(false);
 
     const [duplicateStudent, setDuplicateStudent] = useState(null);
     const [showDuplicateWarning, setShowDuplicateWarning] = useState(false);
+
+    /*
+     * One alert window for ALL errors (locked month, server errors...).
+     * Shape: { kind: "locked" | "error", eyebrow, title, accent, text }
+     * null = closed.
+     */
+    const [alertModal, setAlertModal] = useState(null);
+
+    // Months (1-12) that the logged-in secretary is not allowed to touch
+    const [lockedMonths, setLockedMonths] = useState([]);
 
     const navigate = useNavigate();
 
@@ -36,15 +50,91 @@ const CreateStudent = () => {
                 setNiveauMatieres(res.data.classes);
             })
             .catch((err) => console.error(err));
+
+        // ⚠️ Adjust this path to match your real "mine" route
+        API.get("/restricted-data/mine")
+            .then((res) => {
+                setLockedMonths((res.data.locked_months ?? []).map(Number));
+            })
+            .catch((err) => console.error(err));
     }, []);
+
+    /*
+     * Reads the month straight from the "YYYY-MM-DD" string
+     * (no new Date(), so no timezone shift).
+     */
+    const getLockedMonthName = (value) => {
+        if (!value) return null;
+
+        const month = Number(value.split("-")[1]);
+
+        return lockedMonths.includes(month) ? MONTH_NAMES[month - 1] : null;
+    };
+
+    const lockedMonthName = getLockedMonthName(date);
+
+    /*
+     * Alert helpers
+     */
+    const openLockedAlert = (monthName) => {
+        setAlertModal({
+            kind: "locked",
+            eyebrow: "Access Restricted",
+            title: monthName,
+            accent: "is locked.",
+            text: `Registrations in ${monthName} are locked for your account. Please choose another date.`,
+        });
+    };
+
+    const openErrorAlert = (text) => {
+        setAlertModal({
+            kind: "error",
+            eyebrow: "Something went wrong",
+            title: "Registration",
+            accent: "failed.",
+            text,
+        });
+    };
+
+    const closeAlert = () => {
+        // A locked date must not stay in the field
+        if (alertModal?.kind === "locked") {
+            setDate("");
+        }
+        setAlertModal(null);
+    };
+
+    /*
+     * Updates the date and opens the alert
+     * as soon as a locked month is picked.
+     */
+    const handleDateChange = (e) => {
+        const value = e.target.value;
+        setDate(value);
+
+        const locked = getLockedMonthName(value);
+        if (locked) {
+            openLockedAlert(locked);
+        }
+    };
 
     const handleSubmit = async (e, forceCreate = false) => {
         e.preventDefault();
 
+        /*
+         * Block locked months. This also covers the
+         * "confirm duplicate" path, which calls handleSubmit too.
+         */
+        if (lockedMonthName) {
+            openLockedAlert(lockedMonthName);
+            return;
+        }
+
+        setAlertModal(null);
         setLoading(true);
 
         try {
-            const response = await API.post(
+            await API.post(
                 "/payment/createStudent",
                 {
                     name,
@@ -91,11 +181,9 @@ const CreateStudent = () => {
 
             console.error(err);
 
-            setMessage(
+            openErrorAlert(
                 err.response?.data?.message || "Failed to create student.",
             );
-
-            setType("error");
         } finally {
             setLoading(false);
         }
@@ -286,7 +374,8 @@ const CreateStudent = () => {
                                     type="date"
                                     className={styles.payment_create_inputField}
                                     value={date}
-                                    onChange={(e) => setDate(e.target.value)}
+                                    onChange={handleDateChange}
+                                    aria-invalid={Boolean(lockedMonthName)}
                                 />
                             </div>
 
@@ -461,7 +550,7 @@ const CreateStudent = () => {
                     <button
                         type="submit"
                         className={styles.payment_create_submitButton}
-                        disabled={loading}
+                        disabled={loading || Boolean(lockedMonthName)}
                     >
                         {loading ? (
                             <>
@@ -476,6 +565,9 @@ const CreateStudent = () => {
                         )}
                     </button>
                 </div>
+
+                {/* ALERT WINDOW (all errors) - X, click outside, Esc or 7s to close */}
+                <AlertWindow alert={alertModal} onClose={closeAlert} />
 
                 {/* DUPLICATE WARNING */}
                 {showDuplicateWarning && duplicateStudent && (
@@ -597,21 +689,6 @@ const CreateStudent = () => {
                                 </button>
                             </div>
                         </div>
-                    </div>
-                )}
-
-                {/* MESSAGE */}
-                {message && (
-                    <div
-                        onClick={() => {
-                            setType("");
-                            setMessage("");
-                        }}
-                        className={`${styles.payment_create_message} ${
-                            type === "error" ? styles.payment_create_messageError : styles.payment_create_messageSuccess
-                        }`}
-                    >
-                        {message}
                     </div>
                 )}
             </form>
