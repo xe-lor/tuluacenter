@@ -27,7 +27,6 @@ use Illuminate\Support\Facades\Route;
 // Payment pages: restrictions for the currently logged-in user.
 // Uses the existing login session.
 
-
 Route::prefix('/admin')->group(function(){
 
     Route::get('/restricted-data/mine', [RestrictedController::class, 'mine']);
@@ -76,7 +75,7 @@ Route::prefix('/admin')->group(function(){
 // AUTHENTICATION — PRESERVED
 // ============================================================
 
-Route::prefix('tuluacenter/auth')->group(function () {
+Route::prefix('/auth')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/forgot-password', [PasswordResetController::class, 'sendCode'])->middleware('throttle:5,1');
@@ -104,7 +103,6 @@ Route::prefix('/payment')->group(function(){
     Route::get('/students/Qr',[QrController::class,'getStudentsQr']);
     Route::post('/students/details/{student_id}', [QrController::class, 'getStudentPayments']);
 });
-        
 
 
 // ============================================================
@@ -126,6 +124,7 @@ Route::prefix('/teacher')->group(function () {
     Route::post('/profile/email-prompt', [TeacherAccountController::class, 'answerEmailPrompt']);
 
 });
+
 
 
 // ============================================================
