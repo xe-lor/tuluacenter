@@ -102,7 +102,7 @@ const SideBar = () => {
 
     {/* SIDEBAR BACKGROUND IMAGE */}
     <img
-      src="/images/sideback.avif"
+      src="/images/neonLogin.gif"
       alt=""
       className={styles.sidebarBackground}
     />
