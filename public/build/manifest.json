@@ -1,6 +1,6 @@
 {
   "node_modules/canvg/lib/index.es.js": {
-    "file": "assets/index.es-BfJFkrom.js",
+    "file": "assets/index.es-B8gt8wga.js",
     "name": "index.es",
     "src": "node_modules/canvg/lib/index.es.js",
     "isDynamicEntry": true,
@@ -15,7 +15,7 @@
     "isDynamicEntry": true
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-DzmFqueL.js",
+    "file": "assets/app-CNkFPOyr.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
