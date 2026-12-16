@@ -115,7 +115,7 @@ const SideBar = () => {
         ========================= */}
     <div className={styles.mobileHeader}>
       <div className={styles.mobileBrand}>
-        <span className={styles.brandMark}>T</span>
+        <span className={styles.brandMark}><img src="Logo.png" alt="" /></span>
 
         <div>
           <span className={styles.brandName}>TULUA</span>
@@ -147,7 +147,7 @@ const SideBar = () => {
 
       {/* DESKTOP BRAND */}
       <div className={styles.brand}>
-        <span className={styles.brandMark}>T</span>
+        <img src="/images/Logo.png" alt="" style={{width:60,height:60}}/>
 
         <div>
           <span className={styles.brandName}>TULUA</span>
