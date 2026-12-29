@@ -12927,3 +12927,239 @@ select.teacher_StudentsPage_tableInput {
     margin-left: 0;
   }
 }
+/* ============================================================
+   CENTER THE PAGE CARD WHEN THE SIDEBAR IS HIDDEN
+   Paste at the very END of shared.module.css
+   ============================================================ */
+
+@media (min-width: 651px) {
+
+  /* smooth movement in both directions */
+  .admin_assistances_index_managementCard,
+  .admin_classes_index_managementCard,
+  .admin_matieres_index_managementCard,
+  .admin_niveaux_index_managementCard,
+  .admin_teachers_index_managementCard,
+  .teacher_StatsPage_managementCard,
+  .teacher_StudentsPage_managementCard,
+  .teacher_Account_managementCard,
+  .payment_create_managementCard,
+  .payment_index_managementCard,
+  .payment_update_managementCard,
+  .studentsQr_studentsQr_managementCard,
+  .studentsQr_scanner_managementCard {
+    transition: left 0.3s ease, margin-left 0.3s ease;
+  }
+
+  /* admin and teacher pages: 71% wide, so (100% - 71%) / 2 */
+  :global(body.sidebar-hidden) .admin_assistances_index_managementCard,
+  :global(body.sidebar-hidden) .admin_classes_index_managementCard,
+  :global(body.sidebar-hidden) .admin_matieres_index_managementCard,
+  :global(body.sidebar-hidden) .admin_niveaux_index_managementCard,
+  :global(body.sidebar-hidden) .admin_teachers_index_managementCard,
+  :global(body.sidebar-hidden) .teacher_StatsPage_managementCard,
+  :global(body.sidebar-hidden) .teacher_StudentsPage_managementCard,
+  :global(body.sidebar-hidden) .teacher_Account_managementCard {
+    left: 14.5%;
+    margin-left: 0;
+  }
+
+  /* payment and student card pages: 900px wide */
+  :global(body.sidebar-hidden) .payment_create_managementCard,
+  :global(body.sidebar-hidden) .payment_index_managementCard,
+  :global(body.sidebar-hidden) .payment_update_managementCard,
+  :global(body.sidebar-hidden) .studentsQr_studentsQr_managementCard {
+    width: min(900px, calc(100% - 32px));
+    left: max(16px, calc(50% - 450px));
+    margin-left: 0;
+  }
+
+  /* scanner page: 500px wide */
+  :global(body.sidebar-hidden) .studentsQr_scanner_managementCard {
+    width: min(500px, calc(100% - 32px));
+    left: max(16px, calc(50% - 250px));
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin_assistances_index_managementCard,
+  .admin_classes_index_managementCard,
+  .admin_matieres_index_managementCard,
+  .admin_niveaux_index_managementCard,
+  .admin_teachers_index_managementCard,
+  .teacher_StatsPage_managementCard,
+  .teacher_StudentsPage_managementCard,
+  .teacher_Account_managementCard,
+  .payment_create_managementCard,
+  .payment_index_managementCard,
+  .payment_update_managementCard,
+  .studentsQr_studentsQr_managementCard,
+  .studentsQr_scanner_managementCard {
+    transition: none;
+  }
+}
+
+/* DARK MODE: paste at the very END of shared.module.css */
+
+:global(body.dark-mode) {
+  background: #0b0a12 !important;
+  color: #d6d4e4;
+  color-scheme: dark;
+}
+
+:global(body.dark-mode) .admin_assistances_index_managementCard,
+:global(body.dark-mode) .admin_classes_index_managementCard,
+:global(body.dark-mode) .admin_matieres_index_managementCard,
+:global(body.dark-mode) .admin_niveaux_index_managementCard,
+:global(body.dark-mode) .admin_teachers_index_managementCard,
+:global(body.dark-mode) .teacher_StatsPage_managementCard,
+:global(body.dark-mode) .teacher_StudentsPage_managementCard,
+:global(body.dark-mode) .teacher_Account_managementCard,
+:global(body.dark-mode) .payment_create_managementCard,
+:global(body.dark-mode) .payment_index_managementCard,
+:global(body.dark-mode) .payment_update_managementCard,
+:global(body.dark-mode) .studentsQr_studentsQr_managementCard,
+:global(body.dark-mode) .studentsQr_scanner_managementCard,
+:global(body.dark-mode) .payment_create_duplicateOverlay,
+:global(body.dark-mode) .teacher_EmailPrompt_modal {
+  --primary: #9561f5;
+  --primary-soft: rgba(149, 97, 245, 0.16);
+  --primary-border: rgba(149, 97, 245, 0.4);
+  --bg-content: #1c1b29;
+  --bg-surface: #13121d;
+  --text-heading: #f2f1f8;
+  --text-body: #d6d4e4;
+  --text-muted: #9c9ab3;
+  --border: #2a2838;
+}
+
+:global(body.dark-mode) .admin_assistances_index_table th,
+:global(body.dark-mode) .admin_classes_index_table th,
+:global(body.dark-mode) .admin_matieres_index_table th,
+:global(body.dark-mode) .admin_teachers_index_table th,
+:global(body.dark-mode) .teacher_StatsPage_table th,
+:global(body.dark-mode) .teacher_StudentsPage_table th,
+:global(body.dark-mode) .teacher_Account_table th,
+:global(body.dark-mode) .admin_assistances_index_table td,
+:global(body.dark-mode) .teacher_StatsPage_table td,
+:global(body.dark-mode) .teacher_StudentsPage_table td,
+:global(body.dark-mode) .teacher_Account_table td,
+:global(body.dark-mode) .payment_create_inputGroup label,
+:global(body.dark-mode) .payment_create_levelGroup > label,
+:global(body.dark-mode) .payment_create_reductionGroup label,
+:global(body.dark-mode) .payment_create_statusLabel,
+:global(body.dark-mode) .payment_update_field label,
+:global(body.dark-mode) .payment_update_cardField label,
+:global(body.dark-mode) .payment_update_monthSelector label,
+:global(body.dark-mode) .teacher_Account_inputGroup label,
+:global(body.dark-mode) .admin_assistances_index_cancelButton,
+:global(body.dark-mode) .admin_classes_index_cancelButton,
+:global(body.dark-mode) .admin_matieres_index_cancelButton,
+:global(body.dark-mode) .admin_teachers_index_cancelButton,
+:global(body.dark-mode) .admin_assistances_index_passwordText,
+:global(body.dark-mode) .admin_teachers_index_passwordText,
+:global(body.dark-mode) .payment_index_pdfButton,
+:global(body.dark-mode) .payment_create_cancelDuplicateButton {
+  color: var(--text-body);
+}
+
+:global(body.dark-mode) .admin_assistances_index_nameText,
+:global(body.dark-mode) .teacher_StatsPage_nameText,
+:global(body.dark-mode) .teacher_StudentsPage_nameText,
+:global(body.dark-mode) .teacher_Account_nameText,
+:global(body.dark-mode) .admin_assistances_index_emptyTitle,
+:global(body.dark-mode) .teacher_StatsPage_emptyTitle,
+:global(body.dark-mode) .teacher_StudentsPage_emptyTitle,
+:global(body.dark-mode) .teacher_Account_emptyTitle,
+:global(body.dark-mode) .admin_assistances_index_tableInput,
+:global(body.dark-mode) .teacher_StudentsPage_tableInput {
+  color: var(--text-heading);
+}
+
+:global(body.dark-mode) .admin_assistances_index_idNumber,
+:global(body.dark-mode) .admin_classes_index_idNumber,
+:global(body.dark-mode) .admin_matieres_index_idNumber,
+:global(body.dark-mode) .admin_teachers_index_idNumber,
+:global(body.dark-mode) .teacher_StudentsPage_idNumber,
+:global(body.dark-mode) .admin_assistances_index_emptySubtitle,
+:global(body.dark-mode) .teacher_StatsPage_emptySubtitle,
+:global(body.dark-mode) .teacher_StudentsPage_emptySubtitle,
+:global(body.dark-mode) .teacher_Account_emptySubtitle,
+:global(body.dark-mode) .payment_create_emptySubjects p,
+:global(body.dark-mode) .payment_create_subjectIndex,
+:global(body.dark-mode) .payment_update_subjectNumber {
+  color: var(--text-muted);
+}
+
+:global(body.dark-mode) .payment_create_inputField[type="date"],
+:global(body.dark-mode) .payment_update_field input[type="date"],
+:global(body.dark-mode) .payment_update_cardField input[type="date"] {
+  color-scheme: dark;
+}
+
+:global(body.dark-mode) .payment_create_customCheckbox {
+  background: #3a374d;
+}
+
+:global(body.dark-mode) .payment_create_statusControl input:checked + .payment_create_customCheckbox {
+  background: var(--primary);
+}
+
+:global(body.dark-mode) .payment_index_tbody {
+  scrollbar-color: #7b2ff2 #1c1b29;
+}
+
+:global(body.dark-mode) .teacher_EmailPrompt_modal,
+:global(body.dark-mode) .teacher_EmailPrompt_input:focus {
+  background: #13121d;
+}
+
+:global(body.dark-mode) .studentsQr_studentsQr_searchInput,
+:global(body.dark-mode) .studentsQr_studentsQr_filterSelect {
+  background: #1c1b29;
+  color: #f2f1f8;
+  border-color: #2a2838;
+}
+
+:global(body.dark-mode) .studentsQr_studentsQr_resetButton {
+  color: #d6d4e4;
+  border-color: #2a2838;
+}
+
+:global(body.dark-mode) .payment_index_monthStatus:global(.btn-success),
+:global(body.dark-mode) .studentsQr_scanner_globalStatus.paye strong,
+:global(body.dark-mode) .studentsQr_scanner_paymentStatus.paye,
+:global(body.dark-mode) .payment_create_messageSuccess,
+:global(body.dark-mode) .payment_update_success,
+:global(body.dark-mode) .teacher_Account_messageSuccess {
+  color: #5fdb9a;
+}
+
+:global(body.dark-mode) .payment_index_monthStatus:global(.btn-danger),
+:global(body.dark-mode) .studentsQr_scanner_globalStatus.impaye strong,
+:global(body.dark-mode) .studentsQr_scanner_paymentStatus.impaye,
+:global(body.dark-mode) .payment_create_messageError,
+:global(body.dark-mode) .payment_update_error,
+:global(body.dark-mode) .teacher_Account_messageError,
+:global(body.dark-mode) .payment_index_deleteButton:not(:hover) {
+  color: #ff8ca0;
+}
+
+:global(body.dark-mode) .payment_index_monthStatus:global(.btn-warning),
+:global(body.dark-mode) .studentsQr_scanner_globalStatus.canceled strong,
+:global(body.dark-mode) .studentsQr_scanner_paymentStatus.canceled {
+  color: #ffc07a;
+}
+
+/* Printable student cards stay light, so QR codes keep scanning */
+
+:global(body.dark-mode) .studentsQr_studentsQr_card {
+  --primary: #7b2ff2;
+  --bg-surface: #ffffff;
+  --text-heading: #171725;
+  --text-body: #2d2d3a;
+  --text-muted: #6f7085;
+  --border: #edeef4;
+  color-scheme: light;
+}

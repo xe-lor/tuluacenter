@@ -1,14 +1,36 @@
-
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import styles from "./sidebar.module.css";
-import useLogout from "./useLogout";
+import { useLanguage } from "./LanguageContext";
 
 const SideBar = () => {
   const [role, setRole] = useState(localStorage.getItem("user_role"));
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const logout = useLogout();
+  // Desktop visibility, remembered after a page refresh
+  const [hidden, setHidden] = useState(
+    () => localStorage.getItem("sidebar_hidden") === "true"
+  );
+
+  const { t } = useLanguage();
+
+  const sidebarRef = useRef(null);
+
+  // Measure the real sidebar width so the tab always sits on its edge
+  useEffect(() => {
+    const el = sidebarRef.current;
+    if (!el) return;
+
+    const observer = new ResizeObserver(() => {
+      document.documentElement.style.setProperty(
+        "--sidebar-width",
+        `${el.offsetWidth}px`
+      );
+    });
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, [role]);
 
   // Update role when login/logout changes it
   useEffect(() => {
@@ -22,6 +44,14 @@ const SideBar = () => {
       window.removeEventListener("updateRole", updateRole);
     };
   }, []);
+
+  // Save the choice and let the page layout know about it
+  useEffect(() => {
+    localStorage.setItem("sidebar_hidden", hidden);
+    document.body.classList.toggle("sidebar-hidden", hidden && Boolean(role));
+
+    return () => document.body.classList.remove("sidebar-hidden");
+  }, [hidden, role]);
 
   // Do not display sidebar if user is not authenticated
   if (!role) return null;
@@ -52,12 +82,10 @@ const SideBar = () => {
   // =========================
   // TEACHER LINKS
   // =========================
-  // Leave empty for now.
-  // Add teacher navigation here later.
   const teacherLinks = [
-      { label: "Stats Page", to: "/teacher/statistiques" },
-      { label: "Students Page", to: "/teacher/students" },
-      { label: "Account", to: "/teacher/account" },
+    { label: "Stats Page", to: "/teacher/statistiques" },
+    { label: "Students Page", to: "/teacher/students" },
+    { label: "Account", to: "/teacher/account" },
   ];
 
   // =========================
@@ -87,120 +115,116 @@ const SideBar = () => {
     setMobileOpen(false);
   };
 
-  // Logout
-  const handleLogout = () => {
-    setMobileOpen(false);
-    logout();
-  };
-
   return (
-  <aside
-    className={`${styles.sidebar} ${
-      mobileOpen ? styles.mobileOpen : ""
-    }`}
-  >
-
-    {/* SIDEBAR BACKGROUND IMAGE */}
-    <img
-      src="/images/neonLogin.gif"
-      alt=""
-      className={styles.sidebarBackground}
-    />
-
-    {/* SUBTLE IMAGE OVERLAY */}
-    <div className={styles.sidebarOverlay}></div>
-
-    {/* =========================
-        MOBILE TOP BAR
-        ========================= */}
-    <div className={styles.mobileHeader}>
-      <div className={styles.mobileBrand}>
-        <span className={styles.brandMark}><img src="Logo.png" alt="" /></span>
-
-        <div>
-          <span className={styles.brandName}>TULUA</span>
-          <span className={styles.brandLabel}>CENTER</span>
-        </div>
-      </div>
-
+    <>
+      {/* DESKTOP SHOW / HIDE BUTTON (outside the aside so it stays visible) */}
       <button
         type="button"
-        className={`${styles.menuToggle} ${
-          mobileOpen ? styles.menuToggleOpen : ""
+        className={`${styles.desktopToggle} ${
+          hidden ? styles.desktopToggleHidden : ""
         }`}
-        onClick={() => setMobileOpen((prev) => !prev)}
-        aria-label={
-          mobileOpen ? "Close navigation" : "Open navigation"
-        }
-        aria-expanded={mobileOpen}
+        onClick={() => setHidden((prev) => !prev)}
+        aria-label={t(hidden ? "Show sidebar" : "Hide sidebar")}
+        aria-expanded={!hidden}
+        aria-controls="app-sidebar"
       >
-        <span></span>
-        <span></span>
-        <span></span>
       </button>
-    </div>
 
-    {/* =========================
-        SIDEBAR CONTENT
-        ========================= */}
-    <div className={styles.sidebarInner}>
+      <aside
+        id="app-sidebar"
+        ref={sidebarRef}
+        className={`${styles.sidebar} ${mobileOpen ? styles.mobileOpen : ""} ${
+          hidden ? styles.sidebarHidden : ""
+        }`}
+      >
+        {/* SIDEBAR BACKGROUND IMAGE */}
+        <img
+          src="/images/neonLogin.gif"
+          alt=""
+          className={styles.sidebarBackground}
+        />
 
-      {/* DESKTOP BRAND */}
-      <div className={styles.brand}>
-        <img src="/images/Logo.png" alt="" style={{width:60,height:60}}/>
+        {/* SUBTLE IMAGE OVERLAY */}
+        <div className={styles.sidebarOverlay}></div>
 
-        <div>
-          <span className={styles.brandName}>TULUA</span>
-          <span className={styles.brandLabel}>CENTER</span>
+        {/* MOBILE TOP BAR */}
+        <div className={styles.mobileHeader}>
+          <div className={styles.mobileBrand}>
+            <span className={styles.brandMark}>
+              <img src="/images/Logo.png" alt="" />
+            </span>
+
+            <div>
+              <span className={styles.brandName}>TULUA</span>
+              <span className={styles.brandLabel}>CENTER</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className={`${styles.menuToggle} ${
+              mobileOpen ? styles.menuToggleOpen : ""
+            }`}
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={t(mobileOpen ? "Close navigation" : "Open navigation")}
+            aria-expanded={mobileOpen}
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
         </div>
-      </div>
 
-      {/* ROLE */}
-      <div className={styles.role}>
-        <span className={styles.roleLine} />
-        <span>{role}</span>
-      </div>
+        {/* SIDEBAR CONTENT */}
+        <div className={styles.sidebarInner}>
+          {/* DESKTOP BRAND */}
+          <div className={styles.brand}>
+            <img
+              src="/images/Logo.png"
+              alt=""
+              style={{ width: 60, height: 60 }}
+            />
 
-      {/* NAVIGATION */}
-      <nav className={styles.navigation}>
-        <div className={styles.navLabel}>Navigation</div>
+            <div>
+              <span className={styles.brandName}>TULUA</span>
+              <span className={styles.brandLabel}>CENTER</span>
+            </div>
+          </div>
 
-        {links.map((link, index) => (
-          <React.Fragment key={link.to}>
-            <Link
-              className={styles.navLink}
-              to={link.to}
-              onClick={handleMobileLinkClick}
-            >
-              <span className={styles.navNumber}>
-                {String(index + 1).padStart(2, "0")}
-              </span>
+          {/* ROLE */}
+          <div className={styles.role}>
+            <span className={styles.roleLine} />
+            <span>{t(role)}</span>
+          </div>
 
-              <span>{link.label}</span>
+          {/* NAVIGATION */}
+          <nav className={styles.navigation}>
+            <div className={styles.navLabel}>{t("Navigation")}</div>
 
-              <span className={styles.arrow}>→</span>
-            </Link>
+            {links.map((link, index) => (
+              <React.Fragment key={link.to}>
+                <Link
+                  className={styles.navLink}
+                  to={link.to}
+                  onClick={handleMobileLinkClick}
+                >
+                  <span className={styles.navNumber}>
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
 
-            <div className={styles.separator} />
-          </React.Fragment>
-        ))}
-      </nav>
+                  <span>{t(link.label)}</span>
 
-      {/* FOOTER */}
-      <div className={styles.sidebarFooter}>
-        <button
-          type="button"
-          className={styles.logoutButton}
-          onClick={handleLogout}
-        >
-          <span>Logout</span>
-          <span className={styles.logoutIcon}></span>
-        </button>
-      </div>
+                  <span className={styles.arrow}>→</span>
+                </Link>
 
-    </div>
-  </aside>
-);
+                <div className={styles.separator} />
+              </React.Fragment>
+            ))}
+          </nav>
+        </div>
+      </aside>
+    </>
+  );
 };
 
 export default SideBar;
