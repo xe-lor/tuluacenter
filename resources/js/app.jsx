@@ -1,9 +1,13 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter,Routes, Route } from 'react-router-dom';
+import { LanguageProvider } from './sidebar/LanguageContext.jsx';
+import AutoTranslate from './sidebar/AutoTranslate.jsx';
+
 import Login from './auth/login.jsx';
 import '../css/app.css';
 import SideBar from './sidebar/sidebar.jsx';
+import TopBar from './sidebar/TopBar.jsx';
 import CreateStudent from './payment/create.jsx';
 import Index from './payment/index.jsx';
 import UpdateStudent from './payment/update.jsx';
@@ -26,7 +30,11 @@ import Restricted from './admin/restricted/index.jsx';
 
 
 ReactDOM.createRoot(document.getElementById('app')).render(
-      <BrowserRouter basename='/tuluacenter'>
+  <LanguageProvider>
+      <AutoTranslate />
+    <BrowserRouter basename='/tuluacenter'>
+    <TopBar />
+    <SideBar />
     <SideBar />
     <EmailPrompt />
     <Routes>
@@ -76,4 +84,5 @@ ReactDOM.createRoot(document.getElementById('app')).render(
 
     </Routes>
   </BrowserRouter>
+  </LanguageProvider>
 );

@@ -988,3 +988,111 @@
         transition: none;
     }
 }
+
+/* Paste at the END of sidebar.module.css */
+
+:root {
+  --sidebar-width: 250px; /* fallback, the component measures it */
+}
+
+/* Hidden on mobile: the hamburger menu already handles that */
+.desktopToggle {
+  display: none;
+}
+
+/* Starts where your mobile styles (max-width: 650px) stop */
+@media (min-width: 651px) {
+  .desktopToggle {
+    all: unset; /* ignore your global button styles */
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    position: fixed;
+    top: 50%;
+    left: var(--sidebar-width);
+    transform: translateY(-50%);
+    z-index: 1001;
+    width: 22px;
+    height: 56px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-left: 0;
+    border-radius: 0 10px 10px 0;
+    background: #111322;
+    color: #fff;
+    cursor: pointer;
+    transition: left 0.3s ease;
+  }
+
+  /* The arrow is drawn in CSS so it stays perfectly centred */
+  .desktopToggle::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-left: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateX(2px) rotate(45deg);
+  }
+
+  .desktopToggleHidden {
+    left: 0;
+  }
+
+  .desktopToggleHidden::before {
+    transform: translateX(-2px) rotate(225deg);
+  }
+
+  .desktopToggle:focus-visible {
+    outline: 2px solid #4de1ff;
+    outline-offset: 2px;
+  }
+
+  .sidebar {
+    /* keeps the background image and overlay inside the sidebar */
+    transform: translateX(0);
+    overflow: hidden; /* the outer box no longer scrolls */
+    transition: margin-left 0.3s ease, visibility 0.3s;
+  }
+
+  /* Only the content scrolls, so the image and overlay stay in place */
+  .sidebarInner {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #7B2FF2 #0F1624;
+  }
+
+  /* Zoom the image a little to hide the blurred edges */
+  .sidebarBackground {
+    width: 100%;
+    height: 100%;
+    scale: 1.15;
+  }
+
+
+  .sidebarBackground,
+  .sidebarOverlay {
+    transition: none;
+  }
+
+  .sidebar.sidebarHidden {
+    margin-left: calc(-1 * var(--sidebar-width));
+    visibility: hidden; /* also removes hidden links from Tab order */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktopToggle,
+  .sidebar {
+    transition: none;
+  }
+}
+
+
+/* White scrollbar */
+.sidebar,
+.sidebarInner {
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff transparent;
+}
+
