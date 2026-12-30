@@ -2693,29 +2693,25 @@ scrollbar-gutter: stable;
 
 
 .admin_niveaux_index_cardHeader {
-
     position: relative;
-
     display: flex;
-
     align-items: center;
     justify-content: space-between;
-
-    min-height: 144.5px;
-
-    padding: 28px 30px;
-
+    min-height: 145px;
+    padding: 30px 34px;
     overflow: hidden;
+    background: #09070F;
 
-    border-bottom: 1px solid var(--border);
+    border-top: 1px solid rgba(255, 255, 255, 0.9);
+    border-left: 1px solid rgba(255, 255, 255, 0.45);
+    border-right: 1px solid rgba(255, 255, 255, 0.45);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
 
-    border-radius:
-        var(--radius-shell)
-        var(--radius-shell)
-        0
-        0;
-
-    background: #101010;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        inset 0 -1px 0 rgba(123, 47, 242, 0.5),
+        0 0 8px rgba(255, 255, 255, 0.35),
+        0 0 20px rgba(123, 47, 242, 0.2);
 }
 
 
@@ -2762,98 +2758,97 @@ scrollbar-gutter: stable;
    ========================================= */
 
 .admin_niveaux_index_headerOverlay {
-
     position: absolute;
-
     inset: 0;
-
     z-index: 1;
-
-    /*
-       This only darkens the image.
-       It does NOT blur it.
-    */
-
     pointer-events: none;
+    background: rgba(0, 0, 0, 0.03);
 }
-
 
 /* =========================================
    HEADER CONTENT
    ========================================= */
 
 .admin_niveaux_index_headerContent {
-
     position: relative;
+    z-index: 3;
+    padding-left: 20px;
 
-    z-index: 2;
-
-    padding-left: 18px;
+    text-shadow:
+        0 2px 5px rgba(0, 0, 0, 0.65),
+        0 0 12px rgba(123, 47, 242, 0.35);
 }
 
+
+.admin_niveaux_index_headerContent::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 3px;
+    bottom: 3px;
+    width: 4px;
+    border-radius: 999px;
+
+    background: linear-gradient(
+        180deg,
+        #FFFFFF 0%,
+        #B98AFF 35%,
+        #7B2FF2 70%,
+        #FFFFFF 100%
+    );
+
+    box-shadow:
+        0 0 5px #FFFFFF,
+        0 0 12px rgba(123, 47, 242, 0.95),
+        0 0 24px rgba(123, 47, 242, 0.65);
+}
 
 .admin_niveaux_index_headerLabel {
-
     display: block;
-
     margin-bottom: 8px;
-
-    color: #B58AFF;
-
-    font-size: 9px;
-
+    color: #FFFFFF;
+    font-size: 10px;
     font-weight: 700;
-
     letter-spacing: 3px;
-
     text-transform: uppercase;
 
-    animation:
-        admin_niveaux_index_kf_detailEnter
-        0.55s
-        ease-out
-        0.15s
-        both;
-}
+    text-shadow:
+        0 0 3px #FFFFFF,
+        0 0 7px #FFFFFF,
+        0 0 14px rgba(255, 255, 255, 0.95),
+        0 0 24px rgba(123, 47, 242, 0.75);
 
+    animation: admin_niveaux_index_kf_detailEnter 0.55s ease-out 0.15s both;
+}
 
 .admin_niveaux_index_headerTitle {
-
     margin: 0;
-
     color: #FFFFFF;
-
-    font-size: 28px;
-
+    -webkit-text-fill-color: #FFFFFF;
+    font-size: 30px;
     font-weight: 700;
-
     line-height: 1;
+    letter-spacing: -0.8px;
 
-    letter-spacing: -0.7px;
+    text-shadow:
+        0 0 14px rgba(255, 255, 255, 0.95),
+        0 0 45px rgba(122, 47, 242, 0.35);
 
-    animation:
-        admin_niveaux_index_kf_detailEnter
-        0.55s
-        ease-out
-        0.25s
-        both;
+    animation: admin_niveaux_index_kf_detailEnter 0.55s ease-out 0.25s both;
 }
 
-
 .admin_niveaux_index_headerSubtitle {
+    margin: 9px 0 0;
+    color: #FFFFFF;
+    font-size: 13px;
+    letter-spacing: 0.1px;
 
-    margin: 8px 0 0;
+    text-shadow:
+        0 0 3px #FFFFFF,
+        0 0 7px rgba(255, 255, 255, 0.95),
+        0 0 14px rgba(123, 47, 242, 0.7);
 
-    color: rgba(255, 255, 255, 0.72);
-
-    font-size: 12px;
-
-    animation:
-        admin_niveaux_index_kf_detailEnter
-        0.55s
-        ease-out
-        0.35s
-        both;
+    animation: admin_niveaux_index_kf_detailEnter 0.55s ease-out 0.35s both;
 }
 
 
@@ -13163,3 +13158,4 @@ select.teacher_StudentsPage_tableInput {
   --border: #edeef4;
   color-scheme: light;
 }
+
