@@ -34,6 +34,86 @@ const en = {
 
   // Login page
   "Mot de passe oublié ?": "Forgot password?",
+
+  // Teacher pages (written in French)
+  "Une erreur est survenue. Veuillez réessayer.": "Something went wrong. Please try again.",
+  "Impossible de charger votre profil.": "Could not load your profile.",
+  "(optionnel)": "(optional)",
+  "ESPACE ENSEIGNANT": "TEACHER AREA",
+  "ESPACE ENSEIGNANT / ARCHIVES": "TEACHER AREA / ARCHIVES",
+
+  // Account page
+  "Mon compte": "My account",
+  "Gérez vos identifiants, votre email et votre mot de passe.": "Manage your login details, email and password.",
+  PROFIL: "PROFILE",
+  "Identifiants et email": "Login details and email",
+  "NOM D'UTILISATEUR ET EMAIL DE RÉCUPÉRATION": "USERNAME AND RECOVERY EMAIL",
+  "Nom d'utilisateur": "Username",
+  "exemple@email.com": "example@email.com",
+  "Utilisé pour récupérer votre mot de passe.": "Used to recover your password.",
+  "Mot de passe actuel": "Current password",
+  "Requis pour changer le nom d'utilisateur ou modifier un email existant.":
+    "Required to change your username or an existing email.",
+  Enregistrement: "Saving",
+  "SÉCURITÉ": "SECURITY",
+  "Changer le mot de passe": "Change password",
+  "MINIMUM 6 CARACTÈRES": "AT LEAST 6 CHARACTERS",
+  "Nouveau mot de passe": "New password",
+  "Confirmer le nouveau mot de passe": "Confirm new password",
+  Modification: "Updating",
+
+  // Stats page
+  Statistiques: "Statistics",
+  "Rapport financier de l'année scolaire.": "Financial report for the school year.",
+  "Chargement des données": "Loading data",
+  "Veuillez patienter...": "Please wait...",
+  "APERÇU": "OVERVIEW",
+  "Statistiques mensuelles": "Monthly statistics",
+  "ÉVOLUTION DES REVENUS ET DES EFFECTIFS": "REVENUE AND ENROLLMENT TRENDS",
+  Mois: "Month",
+  "Élèves": "Students",
+  Nette: "Net",
+  "RÉPARTITION": "BREAKDOWN",
+  "Résumé par classe": "Summary by class",
+  "DÉTAIL PAR MATIÈRE ET NIVEAU": "DETAILS BY SUBJECT AND LEVEL",
+  "Matière": "Subject",
+  "Aucune donnée": "No data",
+  "Aucune classe à afficher pour le moment.": "No classes to show yet.",
+  "TOTAL NETTE": "NET TOTAL",
+  Septembre: "September", Octobre: "October", Novembre: "November", "Décembre": "December",
+  Janvier: "January", "Février": "February", Mars: "March", Avril: "April",
+  Mai: "May", Juin: "June", Juillet: "July", "Août": "August",
+
+  // Students page
+  "Registre académique des élèves affectés.": "Academic register of assigned students.",
+  "RECHERCHE & FILTRAGE": "SEARCH & FILTERS",
+  "Affiner les résultats": "Refine the results",
+  CLASSE: "CLASS",
+  MOIS: "MONTH",
+  STATUT: "STATUS",
+  RECHERCHER: "SEARCH",
+  Toutes: "All",
+  Tous: "All",
+  "Payé": "Paid",
+  "Impayé": "Unpaid",
+  "Annulé": "Canceled",
+  "Nom ou prénom...": "First or last name...",
+  "LISTE DES INSCRIPTIONS": "ENROLLMENT LIST",
+  "Élèves affectés": "Assigned students",
+  "ÉLÈVES": "STUDENTS",
+  Nom: "Last name",
+  "Prénom": "First name",
+  "Téléphone": "Phone",
+  Statut: "Status",
+  "Aucun élève trouvé": "No students found",
+  "Modifiez les filtres pour afficher des résultats.": "Change the filters to show results.",
+
+  // Email popup
+  "Ajoutez votre email": "Add your email",
+  "Cet email servira à récupérer votre mot de passe en cas d'oubli. C'est facultatif, vous pouvez aussi l'ajouter plus tard depuis « Account ».":
+    "This email will be used to recover your password if you forget it. It's optional, and you can also add it later from \"Account\".",
+  "Entrez une adresse email ou cliquez sur « Plus tard ».": "Enter an email address or click \"Later\".",
+  "Plus tard": "Later",
 };
 
 // Translation dictionaries

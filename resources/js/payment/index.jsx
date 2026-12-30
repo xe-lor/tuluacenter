@@ -76,7 +76,7 @@ const Index = () => {
     const [loading, setLoading] = useState(true);
 
     // Payments due section: its own toggle and its own filters
-    const [dueOpen, setDueOpen] = useState(true);
+    const [dueOpen, setDueOpen] = useState(false);
     const [dueSearch, setDueSearch] = useState("");
     const [dueMonth, setDueMonth] = useState("");
     const [dueMatiere, setDueMatiere] = useState("");
