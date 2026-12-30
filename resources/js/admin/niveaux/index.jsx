@@ -74,7 +74,7 @@ const IndexNiveaux = () => {
     };
 
     return (
-        <div className={styles.admin_niveaux_index_pageContainer}>
+        <div className={styles.admin_classes_index_pageContainer}>
             <div className={styles.admin_niveaux_index_managementCard}>
                 {/* HEADER */}
                 <div className={styles.admin_niveaux_index_cardHeader}>

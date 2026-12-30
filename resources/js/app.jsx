@@ -1,13 +1,13 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter,Routes, Route } from 'react-router-dom';
-import { LanguageProvider } from './sidebar/LanguageContext.jsx';
-import AutoTranslate from './sidebar/AutoTranslate.jsx';
+import { LanguageProvider } from './topBar/LanguageContext.jsx';
+import AutoTranslate from './topBar/AutoTranslate.jsx';
 
 import Login from './auth/login.jsx';
 import '../css/app.css';
 import SideBar from './sidebar/sidebar.jsx';
-import TopBar from './sidebar/TopBar.jsx';
+import TopBar from './topBar/TopBar.jsx';
 import CreateStudent from './payment/create.jsx';
 import Index from './payment/index.jsx';
 import UpdateStudent from './payment/update.jsx';
@@ -34,7 +34,6 @@ ReactDOM.createRoot(document.getElementById('app')).render(
       <AutoTranslate />
     <BrowserRouter basename='/tuluacenter'>
     <TopBar />
-    <SideBar />
     <SideBar />
     <EmailPrompt />
     <Routes>

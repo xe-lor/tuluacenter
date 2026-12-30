@@ -1,4 +1,3 @@
-
 import { useEffect } from "react";
 import { fr, useLanguage } from "./LanguageContext";
 
@@ -43,13 +42,18 @@ const dictionaries = {
   fr: { ...fr, ...extraFr },
 };
 
+// Words that need a different translation inside page titles and buttons
+const titleFr = {
+  Create: "Nouvel",
+  Update: "Modifier",
+  Student: "Cartes des",
+  Cards: "élèves",
+};
+const buttonFr = { Update: "Modifier" };
+
 // HTML attributes that should also be translated
-const ATTRIBUTES = [
-  "placeholder",
-  "title",
-  "aria-label",
-  "value",
-];
+// ("value" is left out on purpose: translating it breaks the filters)
+const ATTRIBUTES = ["placeholder", "title", "aria-label"];
 
 // The sidebar already translates itself
 const SKIP = "#app-sidebar, [data-no-translate]";
@@ -64,16 +68,11 @@ const translate = (node, slot, current, dictionary) => {
 
   // If React wrote something new, that becomes the original
   const original =
-    saved && saved.shown === current
-      ? saved.original
-      : current;
+    saved && saved.shown === current ? saved.original : current;
 
   const key = original.trim().replace(/\s+/g, " ");
 
-  const found = Object.prototype.hasOwnProperty.call(
-    dictionary,
-    key
-  );
+  const found = Object.prototype.hasOwnProperty.call(dictionary, key);
 
   const shown = found
     ? original.replace(original.trim(), () => dictionary[key])
@@ -94,27 +93,23 @@ const AutoTranslate = () => {
     const translateText = (node) => {
       const parent = node.parentElement;
 
-      if (
-        !parent ||
-        parent.closest(`${SKIP}, script, style, textarea`)
-      ) {
+      if (!parent || parent.closest(`${SKIP}, script, style, textarea`)) {
         return;
       }
 
-      const next = translate(
-        node,
-        "text",
-        node.nodeValue,
-        dictionary
-      );
+      let words = dictionary;
+      if (lang === "fr" && parent.closest("h1")) {
+        words = { ...dictionary, ...titleFr };
+      } else if (lang === "fr" && parent.tagName === "BUTTON") {
+        words = { ...dictionary, ...buttonFr };
+      }
+
+      const next = translate(node, "text", node.nodeValue, words);
 
       if (next === node.nodeValue) return;
 
       // Keep the submitted value of option unchanged
-      if (
-        parent.tagName === "OPTION" &&
-        !parent.hasAttribute("value")
-      ) {
+      if (parent.tagName === "OPTION" && !parent.hasAttribute("value")) {
         parent.setAttribute("value", node.nodeValue.trim());
       }
 
@@ -122,21 +117,12 @@ const AutoTranslate = () => {
     };
 
     const translateAttribute = (element, name) => {
-      if (
-        !element.hasAttribute(name) ||
-        element.closest(SKIP)
-      ) {
+      if (!element.hasAttribute(name) || element.closest(SKIP)) {
         return;
       }
 
       const current = element.getAttribute(name);
-
-      const next = translate(
-        element,
-        name,
-        current,
-        dictionary
-      );
+      const next = translate(element, name, current, dictionary);
 
       if (next !== current) {
         element.setAttribute(name, next);
@@ -150,11 +136,16 @@ const AutoTranslate = () => {
 
       if (node.nodeType !== Node.ELEMENT_NODE) return;
 
-      ATTRIBUTES.forEach((name) =>
-        translateAttribute(node, name)
-      );
+      ATTRIBUTES.forEach((name) => translateAttribute(node, name));
 
       node.childNodes.forEach(walk);
+    };
+
+    // Translate confirm popups too
+    const originalConfirm = window.confirm;
+    window.confirm = (message) => {
+      const key = String(message).trim().replace(/\s+/g, " ");
+      return originalConfirm.call(window, dictionary[key] || message);
     };
 
     // Translate existing page content
@@ -168,10 +159,7 @@ const AutoTranslate = () => {
         } else if (mutation.type === "characterData") {
           translateText(mutation.target);
         } else {
-          translateAttribute(
-            mutation.target,
-            mutation.attributeName
-          );
+          translateAttribute(mutation.target, mutation.attributeName);
         }
       });
     });
@@ -184,7 +172,10 @@ const AutoTranslate = () => {
       attributeFilter: ATTRIBUTES,
     });
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.confirm = originalConfirm;
+    };
   }, [lang]);
 
   return null;
